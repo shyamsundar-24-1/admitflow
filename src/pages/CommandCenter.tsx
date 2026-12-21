@@ -36,6 +36,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
   const [prospects, setProspects] = useState<EnrichedProspect[]>([]);
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [tab, setTab] = useState<'outreach' | 'clients'>('outreach');
+  const [selectedDay, setSelectedDay] = useState<Record<string, 'day1' | 'day3' | 'day7'>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cronResult, setCronResult] = useState<string | null>(null);
 
@@ -239,7 +240,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
             <ol className="mt-2.5 space-y-1.5 text-sm text-slate-300">
               <li>1. Add coaching prospect below (30 sec)</li>
               <li>2. Send them their custom <code className="text-emerald-400">/demo</code> link</li>
-              <li>3. Offer 1 month FREE → ₹5,000/mo if they like it</li>
+              <li>3. Offer 15-day FREE trial → discuss minimal pricing</li>
             </ol>
           </div>
         </section>
@@ -374,8 +375,17 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
             {/* Outreach Pipeline */}
             <div className="space-y-4 lg:col-span-3">
               {prospects.map((p) => {
+                const activeDay =
+                  selectedDay[p.id] ||
+                  (p.stage === 'day3_sent' ? 'day3' : p.stage === 'day7_sent' ? 'day7' : 'day1');
+                const activeScript =
+                  activeDay === 'day3'
+                    ? p.scripts.day3FollowUp
+                    : activeDay === 'day7'
+                      ? p.scripts.day7FollowUp
+                      : p.scripts.day1WhatsApp;
                 const cleanWa = p.phone.replace(/[^\d]/g, '');
-                const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(p.scripts.day1WhatsApp)}`;
+                const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(activeScript)}`;
                 return (
                   <div
                     key={p.id}
@@ -400,13 +410,34 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                         <option value="day3_sent">Day 3 Follow-Up</option>
                         <option value="day7_sent">Day 7 Final</option>
                         <option value="trial_started">Trial Started</option>
-                        <option value="closed_won">Closed Won (₹5K/mo)</option>
+                        <option value="closed_won">Closed Won</option>
                         <option value="closed_lost">Closed Lost</option>
                       </select>
                     </div>
 
-                    <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs whitespace-pre-wrap text-slate-300">
-                      {p.scripts.day1WhatsApp}
+                    <div className="mt-3 flex gap-1.5">
+                      {(['day1', 'day3', 'day7'] as const).map((dayKey) => (
+                        <button
+                          key={dayKey}
+                          type="button"
+                          onClick={() => setSelectedDay((prev) => ({ ...prev, [p.id]: dayKey }))}
+                          className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                            activeDay === dayKey
+                              ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
+                              : 'bg-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {dayKey === 'day1'
+                            ? 'Day 1 (English)'
+                            : dayKey === 'day3'
+                              ? 'Day 3 (English)'
+                              : 'Day 7 (Hindi)'}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-2 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs whitespace-pre-wrap text-slate-300">
+                      {activeScript}
                     </div>
 
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -417,7 +448,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                         <ExternalLink className="h-3.5 w-3.5" /> Test Live Demo
                       </button>
                       <button
-                        onClick={() => copyText(p.id, p.scripts.day1WhatsApp)}
+                        onClick={() => copyText(p.id, activeScript)}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
                       >
                         {copiedId === p.id ? (
@@ -426,7 +457,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5" /> Copy Day 1 Pitch
+                            <Copy className="h-3.5 w-3.5" /> Copy Message
                           </>
                         )}
                       </button>

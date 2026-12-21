@@ -22,17 +22,18 @@ export function buildOutreachScripts(
   const firstCourse = prospect.courses[0]?.name || 'Foundation / Target Batch';
 
   const day1WhatsApp =
-    `Namaste ${prospect.contactName}, maine ${prospect.instituteName} (${prospect.city}) ke liye ek 24/7 AI Admission Counselor demo banaya hai.\n\n` +
-    `Jab bhi koi student ${firstCourse} ke liye call miss kare ya raat ko WhatsApp kare, yeh 5 second me Hinglish/English me fees batata hai, demo class book karta hai, aur visit ke baad Google reviews (${prospect.googleRating}★ → 4.8★) badhata hai.\n\n` +
-    `Aapke institute ke naam se live demo yahan test karein (20 sec): ${demoLink}\n\n` +
-    `Main aapke liye **1 month completely FREE** activate kar raha hu — zero setup effort, aur 1 month baad pasand aaye tabhi ₹5,000/mo pay kijiyega. Activate kar du?`;
+    `Hello ${prospect.contactName}, I built a custom 24/7 AI Admission Counselor demo specifically for ${prospect.instituteName} (${prospect.city}).\n\n` +
+    `Whenever a student misses a call or messages late at night about ${firstCourse}, it replies in under 5 seconds (in English & Hinglish), shares course details, books their demo class automatically, and follows up for Google reviews (${prospect.googleRating}★ → 4.8★).\n\n` +
+    `Try the live 20-second demo built with your institute's name here:\n${demoLink}\n\n` +
+    `I'd love to activate a 15-day completely FREE trial for you — zero setup effort needed. If you like the results after 15 days, we can discuss continuing at a minimal pricing. Shall I enable it?`;
 
   const day3FollowUp =
-    `Hi ${prospect.contactName}, ${prospect.instituteName} ka custom AI admission demo try kiya? ${demoLink}\n` +
-    `Is mahine sirf 3 coaching centers ko **1 month 100% FREE** de raha hu (later ₹5,000/mo only if you like it). Batayein agar activate karwana ho.`;
+    `Hi ${prospect.contactName}, just following up — did you get a chance to test the custom AI Admission demo for ${prospect.instituteName}?\n${demoLink}\n\n` +
+    `I'm offering a 15-day 100% FREE trial with zero commitment — if you find it helpful, we can discuss minimal pricing later. Let me know if you'd like me to turn it on.`;
 
   const day7FollowUp =
-    `Last check-in ${prospect.contactName} — ${prospect.instituteName} ke demo link ko active rakhu ya close kar du? ${demoLink}`;
+    `Namaste ${prospect.contactName}, ${prospect.instituteName} ke liye jo 24/7 AI Admission Counselor demo banaya tha, uska 15-day FREE trial abhi bhi available hai:\n${demoLink}\n\n` +
+    `15 din bilkul FREE use karke dekhein — agar students ke demo bookings badhte dikhe aur aapko pasand aaye, toh baad me hum minimal pricing par discuss kar lenge. Activate kar du?`;
 
   return { demoLink, day1WhatsApp, day3FollowUp, day7FollowUp };
 }
