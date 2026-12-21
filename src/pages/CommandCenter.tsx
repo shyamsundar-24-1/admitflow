@@ -11,6 +11,7 @@ import {
   Rocket,
   Send,
   Sparkles,
+  Trash2,
   TrendingUp
 } from 'lucide-react';
 import type { Institute, OutreachProspect } from '../types/domain';
@@ -146,6 +147,11 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ stage })
     });
+    await refreshAll();
+  }
+
+  async function handleDeleteProspect(prospectId: string) {
+    await fetch(`/api/outreach/${prospectId}`, { method: 'DELETE' });
     await refreshAll();
   }
 
@@ -398,21 +404,31 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                           {p.category} • {p.city} • {p.googleRating}★ ({p.reviewCount} reviews) • {p.phone || 'No phone'}
                         </p>
                       </div>
-                      <select
-                        value={p.stage}
-                        onChange={(e) =>
-                          void handleStageChange(p.id, e.target.value as OutreachProspect['stage'])
-                        }
-                        className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-200"
-                      >
-                        <option value="queued">Queued</option>
-                        <option value="day1_sent">Day 1 Sent</option>
-                        <option value="day3_sent">Day 3 Follow-Up</option>
-                        <option value="day7_sent">Day 7 Final</option>
-                        <option value="trial_started">Trial Started</option>
-                        <option value="closed_won">Closed Won</option>
-                        <option value="closed_lost">Closed Lost</option>
-                      </select>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={p.stage}
+                          onChange={(e) =>
+                            void handleStageChange(p.id, e.target.value as OutreachProspect['stage'])
+                          }
+                          className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-200"
+                        >
+                          <option value="queued">Queued</option>
+                          <option value="day1_sent">Day 1 Sent</option>
+                          <option value="day3_sent">Day 3 Follow-Up</option>
+                          <option value="day7_sent">Day 7 Final</option>
+                          <option value="trial_started">Trial Started</option>
+                          <option value="closed_won">Closed Won</option>
+                          <option value="closed_lost">Closed Lost</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteProspect(p.id)}
+                          title="Remove prospect"
+                          className="rounded-lg border border-slate-800 p-1.5 text-slate-400 hover:border-red-500/40 hover:text-red-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="mt-3 flex gap-1.5">

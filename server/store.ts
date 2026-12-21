@@ -582,6 +582,20 @@ export class Store {
     await this.writeLocal(local);
     return local.outreachProspects[idx];
   }
+
+  async deleteOutreachProspect(prospectId: string): Promise<void> {
+    const db = this.client;
+    if (db) {
+      await db.execute({
+        sql: 'delete from outreach_prospects where id = ?',
+        args: [prospectId]
+      });
+      return;
+    }
+    const local = await this.readLocal();
+    local.outreachProspects = local.outreachProspects.filter((p) => p.id !== prospectId);
+    await this.writeLocal(local);
+  }
 }
 
 function mapInstituteRow(row: Record<string, any>): Institute {

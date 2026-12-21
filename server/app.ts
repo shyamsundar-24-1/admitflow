@@ -280,6 +280,12 @@ export async function handleApiRequest(
     };
   }
 
+  const outreachDeleteMatch = pathname.match(/^\/api\/outreach\/([^/]+)$/);
+  if (method === 'DELETE' && outreachDeleteMatch) {
+    await store.deleteOutreachProspect(decodeURIComponent(outreachDeleteMatch[1]));
+    return { status: 200, body: { deleted: true } };
+  }
+
   return { status: 404, body: { error: `Not found: ${method} ${pathname}` } };
 }
 
