@@ -25,17 +25,9 @@ interface EnrichedProspect extends OutreachProspect {
   };
 }
 
-interface HealthInfo {
-  storageMode: string;
-  llmConfigured: boolean;
-  n8nConfigured: boolean;
-  whatsappConfigured: boolean;
-}
-
 export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void }) {
   const [institutes, setInstitutes] = useState<Institute[]>([]);
   const [prospects, setProspects] = useState<EnrichedProspect[]>([]);
-  const [health, setHealth] = useState<HealthInfo | null>(null);
   const [tab, setTab] = useState<'outreach' | 'clients'>('outreach');
   const [selectedDay, setSelectedDay] = useState<Record<string, 'day1' | 'day3' | 'day7'>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -62,28 +54,17 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
   const [cRetainer, setCRetainer] = useState('5000');
 
   async function refreshAll() {
-    const [instRes, outRes, healthRes] = await Promise.all([
+    const [instRes, outRes] = await Promise.all([
       fetch('/api/institutes').then((r) => r.json()),
-      fetch('/api/outreach').then((r) => r.json()),
-      fetch('/api/health').then((r) => r.json())
+      fetch('/api/outreach').then((r) => r.json())
     ]);
     setInstitutes(instRes.institutes || []);
     setProspects(outRes.prospects || []);
-    setHealth(healthRes);
   }
 
   useEffect(() => {
     void refreshAll();
   }, []);
-
-  const activeMRR = institutes
-    .filter((i) => i.status === 'active')
-    .reduce((sum, i) => sum + i.monthlyRetainer, 0);
-  const trialPotential = institutes
-    .filter((i) => i.status === 'trial')
-    .reduce((sum, i) => sum + i.monthlyRetainer, 0);
-  const goalMRR = 20000;
-  const progressPct = Math.min(100, Math.round((activeMRR / goalMRR) * 100));
 
   async function handleCreateProspect(e: FormEvent) {
     e.preventDefault();
@@ -183,11 +164,6 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            {health && (
-              <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-slate-300">
-                Store: {health.storageMode} • AI: {health.llmConfigured ? 'LLM Live' : 'Hinglish Smart Engine'}
-              </span>
-            )}
             <button
               onClick={handleRunCron}
               className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 px-3 py-2 font-medium text-amber-300 ring-1 ring-amber-500/30 hover:bg-amber-500/25"
@@ -213,43 +189,6 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
             </button>
           </div>
         )}
-
-        {/* Revenue Tracker */}
-        <section className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 md:col-span-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Monthly Recurring Revenue Goal (3–4 Clients)
-                </p>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-white">₹{activeMRR.toLocaleString('en-IN')}</span>
-                  <span className="text-sm text-slate-400">/ ₹{goalMRR.toLocaleString('en-IN')} target</span>
-                </div>
-              </div>
-              <TrendingUp className="h-7 w-7 text-emerald-400" />
-            </div>
-            <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <p className="mt-2 text-xs text-slate-400">
-              Active retainers: ₹{activeMRR.toLocaleString('en-IN')}/mo • Trial pipeline: ₹
-              {trialPotential.toLocaleString('en-IN')}/mo
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Your Closing Formula</p>
-            <ol className="mt-2.5 space-y-1.5 text-sm text-slate-300">
-              <li>1. Add coaching prospect below (30 sec)</li>
-              <li>2. Send them their custom <code className="text-emerald-400">/demo</code> link</li>
-              <li>3. Offer 15-day FREE trial → discuss minimal pricing</li>
-            </ol>
-          </div>
-        </section>
 
         {/* Tabs */}
         <div className="flex gap-2 border-b border-slate-800 pb-2">
@@ -392,6 +331,8 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                       : p.scripts.day1WhatsApp;
                 const cleanWa = p.phone.replace(/[^\d]/g, '');
                 const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(activeScript)}`;
+                const testInquiryMsg = `Hi, ${p.courses[0]?.name || 'next batch'} ki fees aur demo class timing kya hai?`;
+                const testWaHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(testInquiryMsg)}`;
                 return (
                   <div
                     key={p.id}
@@ -478,14 +419,25 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                         )}
                       </button>
                       {cleanWa && (
-                        <a
-                          href={waHref}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25"
-                        >
-                          <Send className="h-3.5 w-3.5" /> Send on WhatsApp
-                        </a>
+                        <>
+                          <a
+                            href={testWaHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Send a student test message to check if they already have an auto-reply"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-300 ring-1 ring-sky-500/30 hover:bg-sky-500/25"
+                          >
+                            <MessageSquare className="h-3.5 w-3.5" /> Test WP Inquiry
+                          </a>
+                          <a
+                            href={waHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30 hover:bg-emerald-500/25"
+                          >
+                            <Send className="h-3.5 w-3.5" /> Send on WhatsApp
+                          </a>
+                        </>
                       )}
                     </div>
                   </div>
