@@ -25,11 +25,11 @@ export function buildOutreachScripts(
     `Namaste ${prospect.contactName}, maine ${prospect.instituteName} (${prospect.city}) ke liye ek 24/7 AI Admission Counselor demo banaya hai.\n\n` +
     `Jab bhi koi student ${firstCourse} ke liye call miss kare ya raat ko WhatsApp kare, yeh 5 second me Hinglish/English me fees batata hai, demo class book karta hai, aur visit ke baad Google reviews (${prospect.googleRating}★ → 4.8★) badhata hai.\n\n` +
     `Aapke institute ke naam se live demo yahan test karein (20 sec): ${demoLink}\n\n` +
-    `Kya main aapke liye **7-day free trial** activate kar du? Zero setup effort aapki taraf se.`;
+    `Main aapke liye **1 month completely FREE** activate kar raha hu — zero setup effort, aur 1 month baad pasand aaye tabhi ₹5,000/mo pay kijiyega. Activate kar du?`;
 
   const day3FollowUp =
     `Hi ${prospect.contactName}, ${prospect.instituteName} ka custom AI admission demo try kiya? ${demoLink}\n` +
-    `Is hafte sirf 2 coaching centers ko free 7-day setup de raha hu (normally ₹5,000/mo). Batayein agar activate karwana ho.`;
+    `Is mahine sirf 3 coaching centers ko **1 month 100% FREE** de raha hu (later ₹5,000/mo only if you like it). Batayein agar activate karwana ho.`;
 
   const day7FollowUp =
     `Last check-in ${prospect.contactName} — ${prospect.instituteName} ke demo link ko active rakhu ya close kar du? ${demoLink}`;

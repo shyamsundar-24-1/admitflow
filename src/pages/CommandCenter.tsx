@@ -239,7 +239,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
             <ol className="mt-2.5 space-y-1.5 text-sm text-slate-300">
               <li>1. Add coaching prospect below (30 sec)</li>
               <li>2. Send them their custom <code className="text-emerald-400">/demo</code> link</li>
-              <li>3. Offer 7-day free trial → ₹5,000/mo</li>
+              <li>3. Offer 1 month FREE → ₹5,000/mo if they like it</li>
             </ol>
           </div>
         </section>
