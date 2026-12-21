@@ -210,9 +210,9 @@ export function DemoSimulator({
         {/* Behind-the-Scenes Automation Panel */}
         <aside className="space-y-4 lg:col-span-2">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h2 className="text-sm font-semibold text-white">Behind the Scenes (Auto-Captured)</h2>
+            <h2 className="text-sm font-semibold text-white">Live CRM Auto-Capture</h2>
             <p className="mt-1 text-xs text-slate-400">
-              Show the coaching owner how every WhatsApp chat automatically updates their pipeline:
+              Every WhatsApp chat automatically updates your inquiry pipeline:
             </p>
             <div className="mt-4 space-y-2 text-xs">
               <div className="flex justify-between border-b border-slate-800 pb-2">
@@ -297,7 +297,7 @@ export function DemoSimulator({
               ))}
             </ul>
             <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-400">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Ready for WhatsApp Cloud API & n8n
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> Connects directly to your WhatsApp Business number
             </div>
           </div>
         </aside>
