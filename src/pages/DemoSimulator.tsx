@@ -137,7 +137,7 @@ export function DemoSimulator({
             onClick={() => onNavigate(`/dashboard/${institute.slug}`)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-2 text-xs font-medium text-white hover:bg-slate-700"
           >
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-400" /> View Owner Dashboard
+            <TrendingUp className="h-3.5 w-3.5 text-emerald-400" /> View Admission Summary
           </button>
         </div>
       </header>
@@ -173,7 +173,7 @@ export function DemoSimulator({
               </div>
             ))}
             {sending && (
-              <div className="text-xs text-slate-400">AI Admission Counselor is typing...</div>
+              <div className="text-xs text-slate-400">Replying...</div>
             )}
           </div>
 
@@ -210,25 +210,25 @@ export function DemoSimulator({
         {/* Behind-the-Scenes Automation Panel */}
         <aside className="space-y-4 lg:col-span-2">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h2 className="text-sm font-semibold text-white">Live CRM Auto-Capture</h2>
+            <h2 className="text-sm font-semibold text-white">Auto-Saved Student Details</h2>
             <p className="mt-1 text-xs text-slate-400">
-              Every WhatsApp chat automatically updates your inquiry pipeline:
+              Every WhatsApp message automatically saves these details for your team:
             </p>
             <div className="mt-4 space-y-2 text-xs">
               <div className="flex justify-between border-b border-slate-800 pb-2">
-                <span className="text-slate-400">Lead Stage</span>
+                <span className="text-slate-400">Booking Status</span>
                 <span className="font-semibold text-emerald-400 uppercase">
                   {liveLead?.stage || 'Waiting for inquiry'}
                 </span>
               </div>
               <div className="flex justify-between border-b border-slate-800 pb-2">
-                <span className="text-slate-400">Intent Score</span>
+                <span className="text-slate-400">Student Interest</span>
                 <span className="font-semibold text-amber-300 uppercase">
                   {liveLead?.intentScore || '—'}
                 </span>
               </div>
               <div className="flex justify-between border-b border-slate-800 pb-2">
-                <span className="text-slate-400">Course Detected</span>
+                <span className="text-slate-400">Course Interested</span>
                 <span className="text-right font-medium text-white">
                   {liveLead?.courseInterest || '—'}
                 </span>
@@ -254,7 +254,7 @@ export function DemoSimulator({
               </p>
 
               <div className="mt-4 border-t border-emerald-500/20 pt-3">
-                <p className="text-xs font-medium text-white">Test Smart Google Review Router:</p>
+                <p className="text-xs font-medium text-white">Test Post-Demo Review Flow:</p>
                 <div className="mt-2 flex gap-2">
                   <button
                     onClick={() => void testSmartReview(5)}

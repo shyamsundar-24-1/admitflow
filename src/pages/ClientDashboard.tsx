@@ -17,6 +17,23 @@ interface DashboardPayload {
   };
 }
 
+function formatJobLabel(jobType: AutomationJob['jobType']): string {
+  switch (jobType) {
+    case 'followup_2h':
+      return '2-Hour Follow-Up';
+    case 'followup_day2':
+      return 'Day 2 Follow-Up';
+    case 'followup_day5':
+      return 'Day 5 Follow-Up';
+    case 'reminder_24h':
+      return '24-Hour Class Reminder';
+    case 'reminder_2h':
+      return '2-Hour Class Reminder';
+    case 'review_request':
+      return 'Post-Demo Review Request';
+  }
+}
+
 export function ClientDashboard({
   slug,
   onNavigate
@@ -48,9 +65,9 @@ export function ClientDashboard({
               <ArrowLeft className="h-4 w-4" />
             </button>
             <div>
-              <h1 className="font-bold text-white">{data.institute.name} — Client ROI</h1>
+              <h1 className="font-bold text-white">{data.institute.name} — Admission Summary</h1>
               <p className="text-xs text-slate-400">
-                Owner: {data.institute.ownerName} • Retainer: ₹{data.institute.monthlyRetainer}/mo
+                Contact: {data.institute.ownerName} • {data.institute.city}
               </p>
             </div>
           </div>
@@ -77,20 +94,23 @@ export function ClientDashboard({
           />
           <StatCard
             icon={<Clock className="h-4 w-4 text-amber-400" />}
-            label="Auto Follow-Ups (Sent/Queue)"
+            label="Auto Reminders (Sent / Scheduled)"
             value={`${data.metrics.sentAutomations} / ${data.metrics.pendingAutomations}`}
           />
           <StatCard
             icon={<IndianRupee className="h-4 w-4 text-emerald-400" />}
-            label="Est. Fee Pipeline"
+            label="Expected Course Fees"
             value={`₹${data.metrics.estimatedPipelineValue.toLocaleString('en-IN')}`}
           />
         </section>
 
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h2 className="font-semibold text-white">Recent Leads</h2>
+            <h2 className="font-semibold text-white">Recent Student Inquiries</h2>
             <div className="mt-3 space-y-2.5">
+              {data.leads.length === 0 && (
+                <p className="text-xs text-slate-400">No student inquiries yet.</p>
+              )}
               {data.leads.map((lead) => (
                 <div
                   key={lead.id}
@@ -113,15 +133,18 @@ export function ClientDashboard({
           </div>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h2 className="font-semibold text-white">Automation Queue (Follow-Ups & Reviews)</h2>
+            <h2 className="font-semibold text-white">Scheduled Follow-Ups & Reviews</h2>
             <div className="mt-3 space-y-2.5">
+              {data.jobs.length === 0 && (
+                <p className="text-xs text-slate-400">No scheduled follow-ups yet.</p>
+              )}
               {data.jobs.map((job) => (
                 <div
                   key={job.id}
                   className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs"
                 >
                   <div>
-                    <p className="font-medium text-white">{job.jobType}</p>
+                    <p className="font-medium text-white">{formatJobLabel(job.jobType)}</p>
                     <p className="text-slate-400">
                       Scheduled: {new Date(job.scheduledFor).toLocaleString()}
                     </p>

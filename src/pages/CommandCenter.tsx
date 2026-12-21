@@ -158,7 +158,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
             <div>
               <h1 className="text-lg font-bold tracking-tight text-white">AdmitFlow AI</h1>
               <p className="text-xs text-slate-400">
-                Zero-Leakage Admission & Review Engine for Coaching Institutes
+                24/7 WhatsApp Inquiry &amp; Demo Booking Assistant
               </p>
             </div>
           </div>
@@ -168,7 +168,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
               onClick={handleRunCron}
               className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/15 px-3 py-2 font-medium text-amber-300 ring-1 ring-amber-500/30 hover:bg-amber-500/25"
             >
-              <Play className="h-3.5 w-3.5" /> Run Follow-Up Cron
+              <Play className="h-3.5 w-3.5" /> Send Due Follow-Ups
             </button>
             <button
               onClick={() => setShowAddClient(true)}
@@ -483,7 +483,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                     onClick={() => onNavigate(`/dashboard/${inst.slug}`)}
                     className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700"
                   >
-                    <TrendingUp className="h-3.5 w-3.5" /> Client ROI Dashboard
+                    <TrendingUp className="h-3.5 w-3.5" /> Admission Summary
                   </button>
                 </div>
               </div>
