@@ -15,6 +15,7 @@ export function buildOutreachScripts(
 ): {
   demoLink: string;
   day1WhatsApp: string;
+  day1NoReply: string;
   day3FollowUp: string;
   day7FollowUp: string;
 } {
@@ -27,6 +28,12 @@ export function buildOutreachScripts(
     `Try the live 20-second demo built with your institute's name here:\n${demoLink}\n\n` +
     `I'd love to activate a 15-day completely FREE trial for you — zero setup effort needed. If you like the results after 15 days, we can discuss continuing at a minimal pricing. Shall I enable it?`;
 
+  const day1NoReply =
+    `Hello ${prospect.contactName}, I just messaged ${prospect.instituteName} (${prospect.city}) on WhatsApp as a student asking about ${firstCourse} fees & demo timings, and didn't receive an instant reply — which means interested students messaging during busy hours or at night might be slipping away.\n\n` +
+    `To show how easily this can be fixed, I built a live 24/7 AI Admission Counselor demo specifically for ${prospect.instituteName}. It replies in under 5 seconds (in English & Hinglish), shares course details, books demo classes automatically, and follows up for Google reviews (${prospect.googleRating}★ → 4.8★).\n\n` +
+    `Try your custom 20-second demo here:\n${demoLink}\n\n` +
+    `I'd love to activate a 15-day completely FREE trial for you — zero setup effort needed. If you see more demo bookings after 15 days, we can discuss continuing at a minimal pricing. Shall I enable it?`;
+
   const day3FollowUp =
     `Hi ${prospect.contactName}, just following up — did you get a chance to test the custom AI Admission demo for ${prospect.instituteName}?\n${demoLink}\n\n` +
     `I'm offering a 15-day 100% FREE trial with zero commitment — if you find it helpful, we can discuss minimal pricing later. Let me know if you'd like me to turn it on.`;
@@ -35,7 +42,7 @@ export function buildOutreachScripts(
     `Namaste ${prospect.contactName}, ${prospect.instituteName} ke liye jo 24/7 AI Admission Counselor demo banaya tha, uska 15-day FREE trial abhi bhi available hai:\n${demoLink}\n\n` +
     `15 din bilkul FREE use karke dekhein — agar students ke demo bookings badhte dikhe aur aapko pasand aaye, toh baad me hum minimal pricing par discuss kar lenge. Activate kar du?`;
 
-  return { demoLink, day1WhatsApp, day3FollowUp, day7FollowUp };
+  return { demoLink, day1WhatsApp, day1NoReply, day3FollowUp, day7FollowUp };
 }
 
 export async function createPersonalizedProspectDemo(input: {

@@ -20,6 +20,7 @@ interface EnrichedProspect extends OutreachProspect {
   scripts: {
     demoLink: string;
     day1WhatsApp: string;
+    day1NoReply: string;
     day3FollowUp: string;
     day7FollowUp: string;
   };
@@ -29,7 +30,7 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
   const [institutes, setInstitutes] = useState<Institute[]>([]);
   const [prospects, setProspects] = useState<EnrichedProspect[]>([]);
   const [tab, setTab] = useState<'outreach' | 'clients'>('outreach');
-  const [selectedDay, setSelectedDay] = useState<Record<string, 'day1' | 'day3' | 'day7'>>({});
+  const [selectedDay, setSelectedDay] = useState<Record<string, 'day1NoReply' | 'day1' | 'day3' | 'day7'>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [cronResult, setCronResult] = useState<string | null>(null);
 
@@ -322,13 +323,15 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
               {prospects.map((p) => {
                 const activeDay =
                   selectedDay[p.id] ||
-                  (p.stage === 'day3_sent' ? 'day3' : p.stage === 'day7_sent' ? 'day7' : 'day1');
+                  (p.stage === 'day3_sent' ? 'day3' : p.stage === 'day7_sent' ? 'day7' : 'day1NoReply');
                 const activeScript =
                   activeDay === 'day3'
                     ? p.scripts.day3FollowUp
                     : activeDay === 'day7'
                       ? p.scripts.day7FollowUp
-                      : p.scripts.day1WhatsApp;
+                      : activeDay === 'day1'
+                        ? p.scripts.day1WhatsApp
+                        : p.scripts.day1NoReply;
                 const cleanWa = p.phone.replace(/[^\d]/g, '');
                 const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(activeScript)}`;
                 const testInquiryMsg = `Hi, ${p.courses[0]?.name || 'next batch'} ki fees aur demo class timing kya hai?`;
@@ -372,8 +375,8 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                       </div>
                     </div>
 
-                    <div className="mt-3 flex gap-1.5">
-                      {(['day1', 'day3', 'day7'] as const).map((dayKey) => (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {(['day1NoReply', 'day1', 'day3', 'day7'] as const).map((dayKey) => (
                         <button
                           key={dayKey}
                           type="button"
@@ -384,11 +387,13 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                               : 'bg-slate-800 text-slate-400 hover:text-white'
                           }`}
                         >
-                          {dayKey === 'day1'
-                            ? 'Day 1 (English)'
-                            : dayKey === 'day3'
-                              ? 'Day 3 (English)'
-                              : 'Day 7 (Hindi)'}
+                          {dayKey === 'day1NoReply'
+                            ? 'Day 1 (No-Reply Proof)'
+                            : dayKey === 'day1'
+                              ? 'Day 1 (Standard)'
+                              : dayKey === 'day3'
+                                ? 'Day 3 (English)'
+                                : 'Day 7 (Hindi)'}
                         </button>
                       ))}
                     </div>
