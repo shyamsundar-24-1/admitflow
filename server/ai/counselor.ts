@@ -16,22 +16,27 @@ export interface CounselorDecision {
   action: 'qualify' | 'offer_slots' | 'book_demo' | 'escalate_owner';
 }
 
+function isClinicCategory(category: string): boolean {
+  return /(clinic|dental|skin|derma|physio|health|medical|hospital)/i.test(category);
+}
+
 function buildSystemPrompt(institute: Institute, lead: Lead): string {
+  const isClinic = isClinicCategory(institute.category);
   const courseList = institute.courses
-    .map((c) => `- ${c.name} (${c.duration}, Fee: ${c.fee}, Next Batch: ${c.nextBatch})`)
+    .map((c) => `- ${c.name} (${c.duration}, Fee: ${c.fee}, Next Slot: ${c.nextBatch})`)
     .join('\n');
 
   return [
-    `You are an expert, friendly admission counselor for "${institute.name}" (${institute.category}) in ${institute.city}.`,
+    `You are an expert, friendly ${isClinic ? 'clinic receptionist' : 'admission counselor'} for "${institute.name}" (${institute.category}) in ${institute.city}.`,
     `Address: ${institute.address || institute.city}. Fee range: ${institute.feeRange}.`,
-    `Language style: ${institute.languageStyle === 'hinglish' ? 'Natural Indian Hinglish (mix of clear English and conversational Hindi words like "aap", "batch", "bilkul", "sir/ji")' : 'Clear, warm English'}.`,
-    `Available courses:\n${courseList}`,
-    `Available demo class slots: ${institute.demoSlots.join(', ')}`,
-    `Current lead profile: name="${lead.studentName}", course="${lead.courseInterest}", mode="${lead.mode}", stage="${lead.stage}".`,
+    `Language style: ${institute.languageStyle === 'hinglish' ? 'Natural Indian Hinglish (mix of clear English and conversational Hindi words like "aap", "slot", "bilkul", "ji")' : 'Clear, warm English'}.`,
+    `Available ${isClinic ? 'treatments / consultations' : 'courses'}:\n${courseList}`,
+    `Available ${isClinic ? 'appointment' : 'demo class'} slots: ${institute.demoSlots.join(', ')}`,
+    `Current ${isClinic ? 'patient' : 'lead'} profile: name="${lead.studentName}", interest="${lead.courseInterest}", mode="${lead.mode}", stage="${lead.stage}".`,
     `Your goals in order:`,
-    `1. Answer the student's question accurately in 2-4 crisp sentences (like WhatsApp, never an essay).`,
-    `2. Identify their target course and preferred mode (online/offline).`,
-    `3. Proactively offer 2 specific demo slots from the available list and ask them to pick one.`,
+    `1. Answer the ${isClinic ? 'patient' : 'student'}'s question accurately in 2-4 crisp sentences (like WhatsApp, never an essay).`,
+    `2. Identify their target ${isClinic ? 'treatment/consultation' : 'course'} and preferred mode (in-clinic/offline or online).`,
+    `3. Proactively offer 2 specific ${isClinic ? 'appointment' : 'demo'} slots from the available list and ask them to pick one.`,
     `4. If they confirm or pick a slot (e.g. "tomorrow 4:30", "Saturday", "book kar do"), set action="book_demo" and selectedSlot to the exact matching slot string.`,
     `Return ONLY valid JSON with keys: reply, studentName, courseInterest, mode ("online"|"offline"|"hybrid"|"unknown"), intentScore ("hot"|"warm"|"cold"), selectedSlot, action ("qualify"|"offer_slots"|"book_demo"|"escalate_owner").`
   ].join('\n\n');
@@ -185,10 +190,16 @@ export function deterministicCounselor(
     };
   }
 
+  const isClinic = isClinicCategory(institute.category);
+  const slot1 = institute.demoSlots[0] ?? 'Tomorrow 11:00 AM';
+  const slot2 = institute.demoSlots[1] ?? 'Tomorrow 4:30 PM';
+
   if (detectedSlot) {
     const slotNote = institute.address ? `at ${institute.address}` : `in ${institute.city}`;
     return {
-      reply: `Perfect${detectedName ? ` ${detectedName}` : ''}! Aapki free demo class for **${matchedCourse?.name ?? 'the batch'}** (${mode === 'unknown' ? 'offline' : mode}) **${detectedSlot}** ko confirm ho gayi hai ${slotNote}. Hum aapko 2 ghante pehle WhatsApp reminder bhi bhej denge!`,
+      reply: isClinic
+        ? `Perfect${detectedName ? ` ${detectedName}` : ''}! Aapka **${matchedCourse?.name ?? 'Consultation'}** appointment **${detectedSlot}** ko confirm ho gaya hai ${slotNote}. Hum aapko 2 ghante pehle WhatsApp reminder bhi bhej denge!`
+        : `Perfect${detectedName ? ` ${detectedName}` : ''}! Aapki free demo class for **${matchedCourse?.name ?? 'the batch'}** (${mode === 'unknown' ? 'offline' : mode}) **${detectedSlot}** ko confirm ho gayi hai ${slotNote}. Hum aapko 2 ghante pehle WhatsApp reminder bhi bhej denge!`,
       studentName: detectedName,
       courseInterest: matchedCourse?.name,
       mode: mode === 'unknown' ? 'offline' : mode,
@@ -198,13 +209,13 @@ export function deterministicCounselor(
     };
   }
 
-  const asksFeeOrBatch = /(fee|fees|kitna|kitni|cost|price|batch|timing|time|kab|start|demo|details)/i.test(lower);
-  const slot1 = institute.demoSlots[0] ?? 'Tomorrow 11:00 AM';
-  const slot2 = institute.demoSlots[1] ?? 'Tomorrow 4:30 PM';
+  const asksFeeOrBatch = /(fee|fees|kitna|kitni|cost|price|batch|timing|time|kab|start|demo|details|appointment|consult|visit)/i.test(lower);
 
   if (asksFeeOrBatch && matchedCourse) {
     return {
-      reply: `Namaste! ${institute.name} me **${matchedCourse.name}** (${matchedCourse.duration}) ki fee **${matchedCourse.fee}** hai aur naya batch **${matchedCourse.nextBatch}** se start ho raha hai. Aap pehle 1 free demo class attend kar sakte hain — kaunsa slot best rahega: **1) ${slot1}** ya **2) ${slot2}**?`,
+      reply: isClinic
+        ? `Namaste! ${institute.name} me **${matchedCourse.name}** (${matchedCourse.duration}) ki fee **${matchedCourse.fee}** hai. Aap kaunsa appointment slot prefer karenge: **1) ${slot1}** ya **2) ${slot2}**?`
+        : `Namaste! ${institute.name} me **${matchedCourse.name}** (${matchedCourse.duration}) ki fee **${matchedCourse.fee}** hai aur naya batch **${matchedCourse.nextBatch}** se start ho raha hai. Aap pehle 1 free demo class attend kar sakte hain — kaunsa slot best rahega: **1) ${slot1}** ya **2) ${slot2}**?`,
       studentName: detectedName,
       courseInterest: matchedCourse.name,
       mode,
@@ -215,7 +226,9 @@ export function deterministicCounselor(
 
   const courseOptions = institute.courses.map((c) => c.name).slice(0, 3).join(', ');
   return {
-    reply: `Namaste! Welcome to **${institute.name}** (${institute.city}). Humare top batches hain: ${courseOptions}. Aap kis course me interested hain aur online/offline me se kaunsa mode prefer karenge? Chahen toh main aapki free demo class **${slot1}** par book kar du?`,
+    reply: isClinic
+      ? `Namaste! Welcome to **${institute.name}** (${institute.city}). Humari main services hain: ${courseOptions}. Aap kis treatment/consultation ke liye appointment book karna chahenge? Chahen toh **${slot1}** par slot confirm kar du?`
+      : `Namaste! Welcome to **${institute.name}** (${institute.city}). Humare top batches hain: ${courseOptions}. Aap kis course me interested hain aur online/offline me se kaunsa mode prefer karenge? Chahen toh main aapki free demo class **${slot1}** par book kar du?`,
     studentName: detectedName,
     courseInterest: detectedCourse,
     mode,

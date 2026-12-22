@@ -9,6 +9,10 @@ export function slugify(input: string): string {
     .slice(0, 48);
 }
 
+export function isClinicCategory(category: string): boolean {
+  return /(clinic|dental|skin|derma|physio|health|medical|hospital)/i.test(category);
+}
+
 export function buildOutreachScripts(
   prospect: OutreachProspect,
   baseOrigin: string
@@ -20,7 +24,32 @@ export function buildOutreachScripts(
   day7FollowUp: string;
 } {
   const demoLink = `${baseOrigin.replace(/\/$/, '')}/demo/${prospect.slug}`;
-  const firstCourse = prospect.courses[0]?.name || 'Foundation / Target Batch';
+  const firstCourse = prospect.courses[0]?.name || (isClinicCategory(prospect.category) ? 'Consultation' : 'Foundation / Target Batch');
+  const isClinic = isClinicCategory(prospect.category);
+
+  if (isClinic) {
+    const day1WhatsApp =
+      `Hello ${prospect.contactName}, I built a custom 24/7 AI Receptionist demo specifically for ${prospect.instituteName} (${prospect.city}).\n\n` +
+      `Whenever a patient misses a call or messages late at night about ${firstCourse}, it replies in under 5 seconds (in English & Hinglish), shares clinic timings/fees, books their appointment automatically, and follows up for Google reviews (${prospect.googleRating}★ → 4.8★).\n\n` +
+      `Try the live 20-second demo built with your clinic's name here:\n${demoLink}\n\n` +
+      `I'd love to activate a 15-day completely FREE trial for you — zero setup effort needed. If you like the results after 15 days, we can discuss continuing at a minimal pricing. Shall I enable it?`;
+
+    const day1NoReply =
+      `Hello ${prospect.contactName}, I just messaged ${prospect.instituteName} (${prospect.city}) on WhatsApp as a patient asking about ${firstCourse} fees & appointment timings, and didn't receive an instant reply — which means patients messaging during OPD or after hours might be booking elsewhere.\n\n` +
+      `To show how easily this can be fixed, I built a live 24/7 AI Receptionist demo specifically for ${prospect.instituteName}. It replies in under 5 seconds (in English & Hinglish), shares treatment details, books appointments automatically, and follows up for Google reviews (${prospect.googleRating}★ → 4.8★).\n\n` +
+      `Try your custom 20-second demo here:\n${demoLink}\n\n` +
+      `I'd love to activate a 15-day completely FREE trial for you — zero setup effort needed. If you see more patient bookings after 15 days, we can discuss continuing at a minimal pricing. Shall I enable it?`;
+
+    const day3FollowUp =
+      `Hi ${prospect.contactName}, just following up — did you get a chance to test the custom AI Receptionist demo for ${prospect.instituteName}?\n${demoLink}\n\n` +
+      `I'm offering a 15-day 100% FREE trial with zero commitment — if you find it helpful, we can discuss minimal pricing later. Let me know if you'd like me to turn it on.`;
+
+    const day7FollowUp =
+      `Namaste ${prospect.contactName}, ${prospect.instituteName} ke liye jo 24/7 AI Receptionist demo banaya tha, uska 15-day FREE trial abhi bhi available hai:\n${demoLink}\n\n` +
+      `15 din bilkul FREE use karke dekhein — agar patient appointments badhte dikhe aur aapko pasand aaye, toh baad me hum minimal pricing par discuss kar lenge. Activate kar du?`;
+
+    return { demoLink, day1WhatsApp, day1NoReply, day3FollowUp, day7FollowUp };
+  }
 
   const day1WhatsApp =
     `Hello ${prospect.contactName}, I built a custom 24/7 AI Admission Counselor demo specifically for ${prospect.instituteName} (${prospect.city}).\n\n` +

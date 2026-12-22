@@ -334,7 +334,10 @@ export function CommandCenter({ onNavigate }: { onNavigate: (to: string) => void
                         : p.scripts.day1NoReply;
                 const cleanWa = p.phone.replace(/[^\d]/g, '');
                 const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(activeScript)}`;
-                const testInquiryMsg = `Hi, ${p.courses[0]?.name || 'next batch'} ki fees aur demo class timing kya hai?`;
+                const isClinic = /(clinic|dental|skin|derma|physio|health|medical|hospital)/i.test(p.category);
+                const testInquiryMsg = isClinic
+                  ? `Hi, ${p.courses[0]?.name || 'consultation'} fees aur appointment timing kya hai?`
+                  : `Hi, ${p.courses[0]?.name || 'next batch'} ki fees aur demo class timing kya hai?`;
                 const testWaHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent(testInquiryMsg)}`;
                 return (
                   <div
