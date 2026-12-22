@@ -586,14 +586,42 @@ export class Store {
   async deleteOutreachProspect(prospectId: string): Promise<void> {
     const db = this.client;
     if (db) {
+      const existing = await db.execute({
+        sql: 'select slug from outreach_prospects where id = ? limit 1',
+        args: [prospectId]
+      });
+      const slug = existing.rows[0]?.slug ? String(existing.rows[0].slug) : null;
       await db.execute({
         sql: 'delete from outreach_prospects where id = ?',
         args: [prospectId]
       });
+      if (slug) {
+        await db.execute({
+          sql: "delete from institutes where slug = ? and status = 'trial'",
+          args: [slug]
+        });
+      }
       return;
     }
     const local = await this.readLocal();
+    const target = local.outreachProspects.find((p) => p.id === prospectId);
     local.outreachProspects = local.outreachProspects.filter((p) => p.id !== prospectId);
+    if (target) {
+      local.institutes = local.institutes.filter(
+        (i) => !(i.slug === target.slug && i.status === 'trial')
+      );
+    }
+    await this.writeLocal(local);
+  }
+
+  async deleteInstitute(instituteId: string): Promise<void> {
+    const db = this.client;
+    if (db) {
+      await db.execute({ sql: 'delete from institutes where id = ?', args: [instituteId] });
+      return;
+    }
+    const local = await this.readLocal();
+    local.institutes = local.institutes.filter((i) => i.id !== instituteId);
     await this.writeLocal(local);
   }
 }

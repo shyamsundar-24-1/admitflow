@@ -103,6 +103,10 @@ export async function handleApiRequest(
     if (!institute) return { status: 404, body: { error: 'Institute not found' } };
     return { status: 200, body: { institute } };
   }
+  if (method === 'DELETE' && instSlugMatch) {
+    await store.deleteInstitute(decodeURIComponent(instSlugMatch[1]));
+    return { status: 200, body: { deleted: true } };
+  }
 
   const dashMatch = pathname.match(/^\/api\/dashboard\/([^/]+)$/);
   if (method === 'GET' && dashMatch) {
